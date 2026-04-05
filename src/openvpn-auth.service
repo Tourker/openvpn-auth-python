@@ -1,0 +1,37 @@
+[Unit]
+Description=OpenVPN OAuth2 Authenticator
+Wants=network-online.target openvpn.service
+After=network-online.target openvpn.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/openvpn-auth
+
+Environment=OPENVPN_SOCKET=unix:///run/openvpn/server.sock
+Environment=OAUTH2_ISSUER=
+Environment=OAUTH2_CLIENT_ID=
+Environment=OAUTH2_CLIENT_SECRET=
+Environment="OAUTH2_SCOPES=openid email profile"
+Environment=HTTP_HOST=0.0.0.0
+Environment=HTTP_PORT=9000
+Environment=HTTP_BASEURL=
+Environment=HTTP_CERT=
+Environment=HTTP_KEY=
+Environment=DB_PATH=/var/lib/openvpn-auth/tokens.db
+Environment=REFRESH_TOKEN_TTL=82800
+Environment=PENDING_AUTH_TIMEOUT=180
+Environment=VALIDATE_COMMON_NAME_CLAIM=preferred_username
+Environment=BYPASS_COMMON_NAMES=device1,device2,user1
+Environment=LOG_LEVEL=DEBUG
+
+ExecStart=/opt/openvpn-auth/venv/bin/python main.py
+
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=5
+KillSignal=SIGKILL
+
+[Install]
+WantedBy=multi-user.target
